@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AD-AS Diagram Tool</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Interactive AD-AS Diagram</h1>
+      <p>Click on different economic scenarios to see how they affect Aggregate Demand and Aggregate Supply curves</p>
+    </header>
+
+    <main class="main-content">
+      <div class="controls-panel">
+        <h2>Economic Scenarios</h2>
+        
+        <div class="scenario-group">
+          <h3>Aggregate Demand Shifts</h3>
+          <button class="scenario-btn ad-decrease" data-scenario="interest-rate-increase">
+            Interest Rate Increase
+          </button>
+          <button class="scenario-btn ad-decrease" data-scenario="government-spending-decrease">
+            Government Spending Decrease
+          </button>
+          <button class="scenario-btn ad-decrease" data-scenario="consumer-confidence-drop">
+            Consumer Confidence Drop
+          </button>
+          <button class="scenario-btn ad-increase" data-scenario="tax-cuts">
+            Tax Cuts
+          </button>
+          <button class="scenario-btn ad-increase" data-scenario="export-increase">
+            Export Increase
+          </button>
+          <button class="scenario-btn ad-increase" data-scenario="investment-boom">
+            Investment Boom
+          </button>
+        </div>
+
+        <div class="scenario-group">
+          <h3>Aggregate Supply Shifts</h3>
+          <button class="scenario-btn as-decrease" data-scenario="oil-price-shock">
+            Oil Price Shock
+          </button>
+          <button class="scenario-btn as-decrease" data-scenario="wage-increase">
+            Wage Increase
+          </button>
+          <button class="scenario-btn as-decrease" data-scenario="supply-chain-disruption">
+            Supply Chain Disruption
+          </button>
+          <button class="scenario-btn as-increase" data-scenario="technology-improvement">
+            Technology Improvement
+          </button>
+          <button class="scenario-btn as-increase" data-scenario="productivity-growth">
+            Productivity Growth
+          </button>
+          <button class="scenario-btn as-increase" data-scenario="resource-discovery">
+            Resource Discovery
+          </button>
+        </div>
+
+        <button class="reset-btn" id="resetBtn">Reset to Original</button>
+      </div>
+
+      <div class="diagram-container">
+        <div class="diagram-wrapper">
+          <svg id="adAsDiagram" width="500" height="400" viewBox="0 0 500 400">
+            <!-- Grid lines -->
+            <defs>
+              <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+                <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#e0e0e0" stroke-width="0.5"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#grid)" />
+            
+            <!-- Axes -->
+            <line x1="50" y1="350" x2="450" y2="350" stroke="#333" stroke-width="2"/>
+            <line x1="50" y1="350" x2="50" y2="50" stroke="#333" stroke-width="2"/>
+            
+            <!-- Axis labels -->
+            <text x="250" y="395" text-anchor="middle" class="axis-label">Real GDP</text>
+            <text x="20" y="200" text-anchor="middle" class="axis-label" transform="rotate(-90, 20, 200)">Price Level</text>
+            
+            <!-- Original AD curve -->
+            <path id="adOriginal" d="M 80 80 L 400 320" stroke="#2563eb" stroke-width="3" fill="none" class="curve-original"/>
+            
+            <!-- Shifted AD curve -->
+            <path id="adShifted" d="M 80 80 L 400 320" stroke="#dc2626" stroke-width="3" fill="none" class="curve-shifted" style="display: none;"/>
+            
+            <!-- Original AS curve -->
+            <path id="asOriginal" d="M 80 320 L 400 80" stroke="#16a34a" stroke-width="3" fill="none" class="curve-original"/>
+            
+            <!-- Shifted AS curve -->
+            <path id="asShifted" d="M 80 320 L 400 80" stroke="#dc2626" stroke-width="3" fill="none" class="curve-shifted" style="display: none;"/>
+            
+            <!-- Equilibrium points -->
+            <circle id="equilibriumOriginal" cx="253" cy="200" r="5" fill="#7c3aed" class="equilibrium-point"/>
+            <circle id="equilibriumNew" cx="253" cy="200" r="5" fill="#dc2626" class="equilibrium-point" style="display: none;"/>
+
+            <!-- Projection lines to axes -->
+            <line id="p1Line" x1="50" y1="200" x2="253" y2="200" class="projection-line projection-original" />
+            <line id="y1Line" x1="253" y1="200" x2="253" y2="350" class="projection-line projection-original" />
+            <line id="p2Line" x1="50" y1="200" x2="253" y2="200" class="projection-line projection-new" style="display: none;" />
+            <line id="y2Line" x1="253" y1="200" x2="253" y2="350" class="projection-line projection-new" style="display: none;" />
+
+            <!-- Projection labels -->
+            <text id="p1Label" x="42" y="200" text-anchor="end" alignment-baseline="middle" class="projection-label original">P1</text>
+            <text id="y1Label" x="253" y="365" text-anchor="middle" alignment-baseline="hanging" class="projection-label original">Y1</text>
+            <text id="p2Label" x="42" y="200" text-anchor="end" alignment-baseline="middle" class="projection-label new" style="display: none;">P2</text>
+            <text id="y2Label" x="253" y="365" text-anchor="middle" alignment-baseline="hanging" class="projection-label new" style="display: none;">Y2</text>
+            
+            <!-- Curve labels -->
+            <text x="420" y="100" class="curve-label">AS</text>
+            <text x="420" y="340" class="curve-label">AD</text>
+          </svg>
+        </div>
+
+        <div class="info-panel">
+          <h3>Current Scenario</h3>
+          <div id="scenarioInfo">
+            <p><strong>Baseline Economy</strong></p>
+            <p>The economy is in equilibrium where Aggregate Demand (AD) intersects with Aggregate Supply (AS).</p>
+          </div>
+          
+          <div class="legend">
+            <h4>Legend</h4>
+            <div class="legend-item">
+              <div class="legend-color original"></div>
+              <span>Original Curves</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color shifted"></div>
+              <span>Shifted Curves</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color equilibrium-original"></div>
+              <span>Original Equilibrium</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color equilibrium-new"></div>
+              <span>New Equilibrium</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
